@@ -1,2 +1,0 @@
-# mrta-web-portal
-frontend
