@@ -87,7 +87,6 @@ export function AiChatPage() {
   const navigate = useNavigate();
   const { me } = useAuth();
   const {
-    backendConnected,
     sessions,
     quota,
     settings,
@@ -235,7 +234,7 @@ export function AiChatPage() {
 
     const aiMsgId = `a-${Date.now() + 1}`;
 
-    if (cfg.apiMode === 'http' && backendConnected) {
+    if (cfg.apiMode === 'http') {
       appendAiMessage(sid, {
         id: aiMsgId,
         role: 'assistant',
@@ -291,8 +290,12 @@ export function AiChatPage() {
           );
         } catch (err) {
           if ((err as Error)?.name !== 'AbortError') {
-            const { answer, sources } = generateDemoAiResponse(clean, me);
-            updateAiMessage(sid, aiMsgId, { content: answer, sources, status: 'completed' });
+            const detail = err instanceof Error ? err.message : 'ไม่ทราบสาเหตุ';
+            updateAiMessage(sid, aiMsgId, {
+              content: `เชื่อมต่อ AI API ไม่สำเร็จ (${detail}) กรุณาลองใหม่อีกครั้ง`,
+              status: 'error',
+            });
+            pushToast('เชื่อมต่อ AI API ไม่สำเร็จ', 'error');
           }
         } finally {
           abortCtrlRef.current = null;
